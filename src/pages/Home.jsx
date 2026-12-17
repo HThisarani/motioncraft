@@ -1,287 +1,180 @@
-import { useState } from "react";
-import Hero from "../components/Hero";
-import Section from "../components/Section";
-import Navbar from "../components/Navbar";
+import { useRef } from 'react';
+import Navbar from '../components/Navbar.jsx';
+import Hero from '../components/Hero.jsx';
+import Section from '../components/Section.jsx';
+import useReveal from '../hooks/useReveal.js';
+
+const Icon = ({ children }) => (
+    <div className="ico">
+        <svg viewBox="0 0 24 24" aria-hidden="true">{children}</svg>
+    </div>
+);
+
+const ICONS = {
+    code: <><polyline points="16 18 22 12 16 6" /><polyline points="8 6 2 12 8 18" /></>,
+    layout: <><rect x="3" y="3" width="18" height="18" rx="3" /><path d="M3 9h18M9 21V9" /></>,
+    zap: <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />,
+    gem: <><path d="M6 3h12l4 6-10 12L2 9z" /><path d="M2 9h20" /></>,
+    rocket: <><path d="M12 2c3 2 5 6 5 10l-5 5-5-5c0-4 2-8 5-10z" /><circle cx="12" cy="10" r="1.6" /></>,
+    users: <><circle cx="9" cy="8" r="3.5" /><path d="M2 21c0-4 3-6 7-6s7 2 7 6" /><path d="M17 4.5a3.5 3.5 0 010 7M22 21c0-3-2-5-5-5.7" /></>,
+    target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.5" /></>,
+};
+
+const STACK = ['React', 'Laravel', 'Node.js', 'TypeScript', 'MySQL', 'Tailwind CSS'];
+
+const SERVICES = [
+    { icon: 'code', title: 'Web development', text: 'Fast, reliable websites and web apps, from a simple landing page to a full booking or management system.', tags: ['Websites', 'Web apps', 'Dashboards'], wide: true, mock: true },
+    { icon: 'layout', title: 'UI/UX design', text: 'Clear, intuitive interfaces that people enjoy using.', tags: ['Layouts', 'Prototypes'] },
+    { icon: 'zap', title: 'Motion & animation', text: 'Smooth transitions and details that make a product feel alive.', tags: ['Animation', 'Interaction'] },
+    { icon: 'gem', title: 'Brand identity', text: 'Colours, type and style that work together and tell one clear story across every screen.', tags: ['Logos', 'Style guide', 'Assets'], wide: true },
+];
+
+const WORK = [
+    { cls: 't1', title: 'E-Commerce Platform', text: 'A modern shopping experience with product previews and a simple checkout flow.', tags: ['Shopping', 'Checkout'] },
+    { cls: 't2', title: 'Social Media App', text: 'Real-time messaging with smooth transitions and easy navigation.', tags: ['Mobile', 'Messaging'] },
+    { cls: 't3', title: 'Gaming Dashboard', text: 'Interactive stats with live updates and leaderboards.', tags: ['Stats', 'Live data'] },
+];
+
+const WHY = [
+    { num: '01', title: 'Fast & efficient', text: 'Quality work delivered on time, with performance in mind from the first line.' },
+    { num: '02', title: 'Collaborative', text: 'Your vision leads. Clear communication from the first idea to launch.' },
+    { num: '03', title: 'Detail focused', text: 'Spacing, type and motion are tuned until the whole product feels right.' },
+];
+
+/** Card with a soft light that follows the mouse. */
+function Spot({ className = '', children }) {
+    const ref = useRef(null);
+    const move = (e) => {
+        const r = ref.current.getBoundingClientRect();
+        ref.current.style.setProperty('--mx', e.clientX - r.left + 'px');
+        ref.current.style.setProperty('--my', e.clientY - r.top + 'px');
+    };
+    return <div ref={ref} onMouseMove={move} className={'spot ' + className}>{children}</div>;
+}
+
+const Tags = ({ list }) => <div className="tags">{list.map((t) => <span key={t}>{t}</span>)}</div>;
+
+const FOOTER = {
+    Services: ['Web development', 'UI/UX design', 'Motion', 'Branding'],
+    Company: ['What we do', 'Work', 'Why us', 'Contact'],
+};
 
 export default function Home() {
-  const [hoveredFooterLink, setHoveredFooterLink] = useState(null);
+    const stackRef = useReveal();
 
-  const whatWeDoItems = [
-    {
-      icon: "🎨",
-      title: "UI/UX Design",
-      description: "Crafting visually stunning and intuitive interfaces that users love. Every pixel matters.",
-      gradient: "from-cyan-500 to-blue-600",
-      tags: ["Figma", "Wireframing", "Prototyping"]
-    },
-    {
-      icon: "⚡",
-      title: "Motion Graphics",
-      description: "Bringing designs to life with smooth, performant animations that create memorable experiences.",
-      gradient: "from-blue-500 to-cyan-500",
-      tags: ["Framer", "GSAP", "CSS Animations"]
-    },
-    {
-      icon: "💎",
-      title: "Brand Identity",
-      description: "Building cohesive visual systems that tell your story and resonate with your audience.",
-      gradient: "from-sky-500 to-blue-600",
-      tags: ["Logos", "Guidelines", "Assets"]
-    }
-  ];
+    return (
+        <>
+            <Navbar />
+            <main>
+                <Hero />
 
-  const ourWorkItems = [
-    {
-      icon: "🌐",
-      title: "E-Commerce Platform",
-      description: "A modern shopping experience with 3D product previews and seamless checkout flow.",
-      gradient: "from-cyan-600 to-teal-600",
-      tags: ["React", "Three.js", "Stripe"]
-    },
-    {
-      icon: "📱",
-      title: "Social Media App",
-      description: "Real-time messaging with beautiful transitions and gesture-based navigation.",
-      gradient: "from-blue-600 to-indigo-600",
-      tags: ["React Native", "WebSocket", "Firebase"]
-    },
-    {
-      icon: "🎮",
-      title: "Gaming Dashboard",
-      description: "Interactive stats visualization with live data updates and leaderboards.",
-      gradient: "from-sky-600 to-cyan-600",
-      tags: ["Dashboard", "Charts", "Real-time"]
-    }
-  ];
-
-  const whyUsItems = [
-    {
-      icon: "🚀",
-      title: "Fast & Efficient",
-      description: "We deliver high-quality work on time without compromising on performance or aesthetics.",
-      gradient: "from-blue-500 to-cyan-500",
-      tags: ["Agile", "CI/CD", "Optimized"]
-    },
-    {
-      icon: "🤝",
-      title: "Collaborative",
-      description: "Your vision drives our work. We maintain constant communication throughout the project.",
-      gradient: "from-cyan-500 to-blue-600",
-      tags: ["Transparent", "Feedback", "Partnership"]
-    },
-    {
-      icon: "🏆",
-      title: "Award Winning",
-      description: "Recognized for excellence in design and development by industry leaders worldwide.",
-      gradient: "from-sky-500 to-blue-500",
-      tags: ["CSS Awards", "Awwwards", "FWA"]
-    }
-  ];
-
-  return (
-    <div className="bg-gradient-to-b from-slate-950 via-slate-900 to-black text-white">
-      <Navbar />
-      
-      <Hero />
-      
-      <Section
-        id="what-we-do"
-        title="What We Do"
-        description="We transform ideas into exceptional digital experiences through design, motion, and technology."
-        items={whatWeDoItems}
-      />
-      
-      <Section
-        id="work"
-        title="Our Work"
-        description="A curated collection of projects that showcase our passion for creating stunning digital products."
-        items={ourWorkItems}
-      />
-      
-      <Section
-        id="why-us"
-        title="Why Choose Us"
-        description="We're not just developers and designers—we're storytellers who bring your vision to life."
-        items={whyUsItems}
-      />
-
-      {/* Modern CTA Section */}
-      <section className="relative py-16 px-6 overflow-hidden">
-        {/* Background */}
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-900 to-slate-950" />
-        
-        {/* Animated Orbs */}
-        <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl opacity-30" />
-        <div className="absolute top-1/2 right-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl opacity-30" />
-        
-        <div className="relative z-10 max-w-4xl mx-auto text-center">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 mb-6 bg-white/5 backdrop-blur-xl border border-white/10 rounded-full">
-            <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" />
-            <span className="text-sm text-cyan-300 font-semibold">Let's Build Together</span>
-          </div>
-
-          {/* Heading */}
-          <h2 className="text-5xl md:text-7xl font-black mb-6 bg-gradient-to-r from-cyan-300 via-cyan-400 to-blue-400 bg-clip-text text-transparent leading-tight">
-            Ready to Create<br />Something Amazing?
-          </h2>
-
-          {/* Subtitle */}
-          <p className="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
-            Let's collaborate and bring your vision to life with stunning design and smooth interactions.
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <button className="group relative px-10 py-4 bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 text-white font-bold rounded-full overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-cyan-500/50 border-none cursor-pointer">
-              <span className="relative z-10 flex items-center gap-2">
-                Start a Project
-                <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </span>
-              <div className="absolute inset-0 bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-500 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-            </button>
-            
-            <button className="group relative px-10 py-4 text-white font-bold rounded-full overflow-hidden transition-all duration-300 hover:scale-105 border-none cursor-pointer">
-              <span className="relative z-10 flex items-center gap-2">
-                View Case Studies
-                <svg className="w-5 h-5 group-hover:rotate-45 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-              </span>
-              <div className="absolute inset-0 border-2 border-cyan-400/30 rounded-full group-hover:border-cyan-400 transition-colors duration-300" />
-              <div className="absolute inset-0 bg-cyan-400/0 group-hover:bg-cyan-400/10 rounded-full transition-colors duration-300" />
-            </button>
-          </div>
-
-          {/* Trust Indicators */}
-          <div className="mt-12 flex flex-wrap justify-center gap-6 opacity-70">
-            {['Trusted by 500+ clients', 'Award-winning team', '99% satisfaction rate'].map((text, i) => (
-              <div key={i} className="flex items-center gap-2 text-sm text-gray-400">
-                <div className="w-1.5 h-1.5 bg-cyan-400 rounded-full" />
-                {text}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Modern Footer */}
-      <footer className="relative border-t border-white/5 bg-slate-950">
-        {/* Gradient Line */}
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent" />
-
-        <div className="container mx-auto px-6 py-12">
-          {/* Main Footer Content */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-12 mb-8">
-            {/* Brand Column */}
-            <div className="md:col-span-4">
-              <h3 className="text-3xl font-black mb-4 bg-gradient-to-r from-cyan-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent">
-                MotionCraft
-              </h3>
-              <p className="text-gray-400 leading-relaxed mb-6">
-                Crafting digital experiences that inspire and delight through motion, design, and innovation.
-              </p>
-              
-              {/* Status Badge */}
-              <div className="inline-flex items-center gap-3 px-4 py-2 bg-white/5 border border-white/10 rounded-full backdrop-blur-xl">
-                <div className="relative">
-                  <div className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" />
-                  <div className="absolute inset-0 w-2 h-2 bg-cyan-400 rounded-full animate-ping" />
+                <div className="stack" ref={stackRef}>
+                    <div className="container reveal">
+                        <small>Our toolkit</small>
+                        {STACK.map((s) => <span key={s}>{s}</span>)}
+                    </div>
                 </div>
-                <span className="text-sm text-cyan-300 font-medium">Available for projects</span>
-              </div>
-            </div>
 
-            {/* Services */}
-            <div className="md:col-span-2">
-              <h4 className="font-bold mb-6 text-white text-sm uppercase tracking-wider">Services</h4>
-              <ul className="space-y-3">
-                {['UI/UX Design', 'Development', 'Branding', 'Consulting'].map((item, i) => (
-                  <li key={i}>
-                    <a 
-                      href="#" 
-                      className="text-gray-400 hover:text-cyan-400 transition-all duration-300 inline-flex items-center gap-2 group"
-                      onMouseEnter={() => setHoveredFooterLink(`service-${i}`)}
-                      onMouseLeave={() => setHoveredFooterLink(null)}
-                    >
-                      <span 
-                        className="h-px bg-cyan-400 transition-all duration-300"
-                        style={{width: hoveredFooterLink === `service-${i}` ? '16px' : '0px'}}
-                      />
-                      {item}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                <Section
+                    id="what-we-do"
+                    eyebrow="// What we do"
+                    title={<>Everything you need to launch a <span className="grad-text">great product</span></>}
+                    sub="Design, motion and development working together in one place."
+                >
+                    <div className="bento">
+                        {SERVICES.map((s, i) => (
+                            <div key={s.title} className={'reveal' + (s.wide ? ' span-2' : '')} style={{ '--d': i * 90 + 'ms' }}>
+                                <Spot>
+                                    <Icon>{ICONS[s.icon]}</Icon>
+                                    <h3>{s.title}</h3>
+                                    <p>{s.text}</p>
+                                    {s.mock && (
+                                        <div className="mock" aria-hidden="true">
+                                            <div className="mock-bar"><i /><i /><i /></div>
+                                            <div className="mock-body"><b /><b /><b /></div>
+                                        </div>
+                                    )}
+                                    <Tags list={s.tags} />
+                                </Spot>
+                            </div>
+                        ))}
+                    </div>
+                </Section>
 
-            {/* Company */}
-            <div className="md:col-span-2">
-              <h4 className="font-bold mb-6 text-white text-sm uppercase tracking-wider">Company</h4>
-              <ul className="space-y-3">
-                {['About Us', 'Careers', 'Blog', 'Contact'].map((item, i) => (
-                  <li key={i}>
-                    <a 
-                      href="#" 
-                      className="text-gray-400 hover:text-cyan-400 transition-all duration-300 inline-flex items-center gap-2 group"
-                      onMouseEnter={() => setHoveredFooterLink(`company-${i}`)}
-                      onMouseLeave={() => setHoveredFooterLink(null)}
-                    >
-                      <span 
-                        className="h-px bg-cyan-400 transition-all duration-300"
-                        style={{width: hoveredFooterLink === `company-${i}` ? '16px' : '0px'}}
-                      />
-                      {item}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
+                <Section
+                    id="work"
+                    eyebrow="// Our work"
+                    title={<>Projects that <span className="grad-text">show the craft</span></>}
+                    sub="A few concepts that show our style, motion and attention to detail."
+                >
+                    <div className="work-grid">
+                        {WORK.map((w, i) => (
+                            <div key={w.title} className="reveal" style={{ '--d': i * 100 + 'ms' }}>
+                                <Spot className="work">
+                                    <div className={'thumb ' + w.cls} />
+                                    <div className="work-body">
+                                        <span className="badge">Concept</span>
+                                        <h3>{w.title}</h3>
+                                        <p>{w.text}</p>
+                                        <Tags list={w.tags} />
+                                    </div>
+                                </Spot>
+                            </div>
+                        ))}
+                    </div>
+                </Section>
 
-            {/* Social */}
-            <div className="md:col-span-4">
-              <h4 className="font-bold mb-6 text-white text-sm uppercase tracking-wider">Connect</h4>
-              <p className="text-gray-400 mb-6">Follow us for updates and inspiration</p>
-              <div className="flex gap-3">
-                {[
-                  { icon: '𝕏', gradient: 'from-cyan-500 to-blue-500' },
-                  { icon: 'in', gradient: 'from-blue-500 to-indigo-500' },
-                  { icon: 'ig', gradient: 'from-purple-500 to-pink-500' },
-                  { icon: 'be', gradient: 'from-blue-600 to-cyan-600' },
-                ].map((social, i) => (
-                  <a 
-                    key={i}
-                    href="#" 
-                    className="group relative w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 hover:-rotate-6"
-                  >
-                    <div className={`absolute inset-0 bg-gradient-to-br ${social.gradient} opacity-20 group-hover:opacity-100 rounded-xl transition-opacity duration-300 blur-sm`} />
-                    <div className="absolute inset-[2px] bg-slate-950 rounded-xl" />
-                    <span className={`relative text-lg font-bold bg-gradient-to-br ${social.gradient} bg-clip-text text-transparent`}>
-                      {social.icon}
-                    </span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
+                <Section
+                    id="why-us"
+                    eyebrow="// Why choose us"
+                    title={<>Not just websites. <span className="grad-text">A story</span> for your brand.</>}
+                    sub="We care about how a product looks, moves and feels."
+                >
+                    <div className="why reveal">
+                        {WHY.map((w) => (
+                            <div key={w.num} className="why-item">
+                                <span className="num">{w.num}</span>
+                                <h3>{w.title}</h3>
+                                <p>{w.text}</p>
+                            </div>
+                        ))}
+                    </div>
+                </Section>
 
-          {/* Bottom Bar */}
-          <div className="pt-6 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-sm text-gray-500">
-              © 2025 MotionCraft. All rights reserved. Built with 
-              <span className="text-gray-500 mx-1">passion</span> 
-              and React.
-            </p>
-            <div className="flex gap-6 text-sm text-gray-500">
-              <a href="#" className="hover:text-cyan-400 transition-colors">Privacy Policy</a>
-              <a href="#" className="hover:text-cyan-400 transition-colors">Terms of Service</a>
-              <a href="#" className="hover:text-cyan-400 transition-colors">Cookies</a>
-            </div>
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
+                <Section id="contact">
+                    <div className="cta-box reveal">
+                        <span className="eyebrow">// Let’s build together</span>
+                        <h2>Ready to create <span className="grad-text">something great?</span></h2>
+                        <p className="sub">Tell us about your idea and we'll help you bring it to life.</p>
+                        <a className="btn btn-primary" href="mailto:hello@example.com">Start a project →</a>
+                    </div>
+                </Section>
+            </main>
+
+            <footer className="footer">
+                <div className="container">
+                    <div className="footer-grid">
+                        <div>
+                            <a href="#top" className="logo"><span className="logo-dot" />MotionCraft</a>
+                            <p style={{ marginTop: 14, maxWidth: 280 }}>Software and motion studio building clean, fast and beautiful digital products.</p>
+                        </div>
+                        {Object.entries(FOOTER).map(([title, links]) => (
+                            <div key={title}>
+                                <h4>{title}</h4>
+                                <ul>{links.map((l) => <li key={l}><a href="#top">{l}</a></li>)}</ul>
+                            </div>
+                        ))}
+                        <div>
+                            <h4>Connect</h4>
+                            <ul><li><a href="https://github.com/HThisarani/motioncraft" target="_blank" rel="noreferrer">GitHub ↗</a></li></ul>
+                        </div>
+                    </div>
+                    <div className="footer-bottom">
+                        <span>© {new Date().getFullYear()} MotionCraft by HThisarani. All rights reserved.</span>
+                        <span>Made with care</span>
+                    </div>
+                </div>
+            </footer>
+        </>
+    );
 }
